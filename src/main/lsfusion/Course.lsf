@@ -1,0 +1,25 @@
+MODULE Course;
+
+CLASS Course 'Предмет';
+
+name 'Название предмета' = DATA STRING[25] (Course) IN base;
+isSpecialized 'Профильный' = DATA BOOLEAN (Course) IN base;
+
+FORM course 'Предмет'
+    OBJECTS v = Course PANEL
+    PROPERTIES (v) name, isSpecialized
+
+    EDIT Course OBJECT v
+;
+
+FORM courses 'Список предметов'
+    OBJECTS v = Course
+    PROPERTIES (v) READONLY name
+    PROPERTIES (v) NEWSESSION NEW, EDIT, DELETE
+    
+    LIST Course OBJECT v
+;
+
+NAVIGATOR {
+    NEW courses;
+}
