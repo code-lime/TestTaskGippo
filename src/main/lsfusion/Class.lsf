@@ -1,0 +1,49 @@
+MODULE Class;
+
+REQUIRE Course, Teacher;
+
+CLASS Class 'Класс';
+
+number 'Номер' = DATA INTEGER (Class) IN base;
+letter 'Буква' = DATA STRING[1] (Class) IN base;
+numberLetter 'Номер и буква' (Class c) = (number(c) + letter(c));
+profile 'Профиль' = DATA Course (Class) IN base;
+classTeacher 'Классный руководитель' = DATA Teacher (Class) IN base;
+
+profileDisplay 'Профиль' (Class c) = name(profile(c));
+teacherDisplay 'Классный руководитель' (Class c) = name(classTeacher(c));
+
+teacherClassCount 'Количество классов руководства' (Teacher t) = GROUP SUM 1 BY classTeacher(Class c);
+isClassTeacher 'Является ли классным руководителем' (Teacher t) = teacherClassCount(t) > 0 MATERIALIZED;
+
+CONSTRAINT profile(Class c) AND NOT isSpecialized(profile(c))
+    CHECKED BY profile
+    MESSAGE 'Можно выбрать только профильные предметы';
+
+FORM class 'Класс'
+    OBJECTS v = Class PANEL
+    PROPERTIES (v) number, letter, profileDisplay, teacherDisplay
+
+    EDIT Class OBJECT v
+;
+
+FORM classes 'Список классов'
+    OBJECTS v = Class
+    PROPERTIES (v) READONLY numberLetter
+    PROPERTIES (v) NEWSESSION NEW, EDIT, DELETE
+    
+    LIST Class OBJECT v
+;
+
+EXTEND FORM teacher
+    PROPERTIES (v) READONLY isClassTeacher
+;
+
+EXTEND FORM teachers
+    FILTERGROUP classTeacherFilter
+        FILTER 'Только классные руководители' isClassTeacher(v)
+;
+
+NAVIGATOR {
+    NEW classes;
+}
