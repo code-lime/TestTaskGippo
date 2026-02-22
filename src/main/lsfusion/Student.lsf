@@ -1,0 +1,30 @@
+MODULE Student;
+
+REQUIRE Class;
+
+CLASS Student 'Ученик';
+
+class 'Класс' = DATA Class (Student) IN base;
+number 'п/п' (Student s) = PARTITION SUM 1 ORDER s BY class(s);
+name 'ФИО' = DATA STRING[50] (Student) IN base;
+
+classStudentCount 'Количество учеников' (Class c) = GROUP SUM 1 BY class(Student s) MATERIALIZED;
+
+FORM student 'Ученик'
+    OBJECTS v = Student PANEL
+    PROPERTIES (v) number, name
+
+    EDIT Student OBJECT v
+;
+
+EXTEND FORM class
+    PROPERTIES (v) READONLY classStudentCount
+
+    OBJECTS s = Student
+    PROPERTIES (s) READONLY number
+    PROPERTIES (s) name
+    PROPERTIES (s) NEW, DELETE
+    FILTERS class(s) == v
+
+    LIST Student OBJECT s
+;
