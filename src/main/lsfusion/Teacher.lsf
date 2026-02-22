@@ -1,0 +1,31 @@
+MODULE Teacher;
+
+REQUIRE Course;
+
+CLASS Teacher 'Учитель';
+
+name 'ФИО' = DATA STRING[50] (Teacher) IN base;
+canTeach 'Ведёт предметы' = DATA BOOLEAN (Teacher, Course) IN base;
+
+FORM teacher 'Учитель'
+    OBJECTS v = Teacher PANEL
+    PROPERTIES (v) name
+
+    OBJECTS c = Course
+    PROPERTIES (c) READONLY name
+    PROPERTIES (v, c) canTeach
+
+    EDIT Teacher OBJECT v
+;
+
+FORM teachers 'Список учителей'
+    OBJECTS v = Teacher
+    PROPERTIES (v) READONLY name
+    PROPERTIES (v) NEWSESSION NEW, EDIT, DELETE
+
+    LIST Teacher OBJECT v
+;
+
+NAVIGATOR {
+    NEW teachers;
+}
